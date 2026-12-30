@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One moon late</title>
+<meta name="claude:search" content="A password-locked 3D exploration game made as a belated birthday and New Year present. You play a moon rabbit on a dusk-lit island, solve five puzzles to refill the moon, wander an endless mountain mainland, and look for twelve hidden notes and three secrets before a cake and a letter at the end. Storybook low-poly look, works with keyboard, mouse or touch. Also: birthday card game, puzzle island, interactive love letter.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yusei+Magic&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--teal:#0f3d45;--deep:#0a2d35;--paper:#ffe6e0;--moon:#fff3d6;--red:#d93a26;--pink:#f58fa3;
+--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#d98a94;overscroll-behavior:none}
+body{font:500 16px/1.55 "Zen Maru Gothic","Hiragino Maru Gothic ProN",Nunito,system-ui,sans-serif;color:var(--teal);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+h1,h2,h3{font-family:"Yusei Magic","Zen Maru Gothic",sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--moon);outline-offset:3px}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+[hidden]{display:none!important}
+.main{background:var(--red);color:#fff;font-weight:700;min-height:52px;padding:10px 28px;border-radius:26px;box-shadow:0 5px 0 #97210f}
+.main:active{transform:translateY(4px);box-shadow:0 1px 0 #97210f}
+.soft{background:#ffffff8c;min-height:48px;padding:8px 20px;border-radius:24px;font-weight:700}
+
+#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:14px;
+padding:24px calc(24px + var(--r)) calc(40px + var(--b)) max(6vw,calc(24px + var(--l)));color:#fff;
+background:linear-gradient(to top,#0a2d35f0,#0a2d35a8 34%,#0a2d3500 66%)}
+#title h1{font-size:clamp(46px,9vw,92px);color:var(--moon)}
+#title p{margin:0;max-width:34em;font-size:clamp(16px,2vw,19px)}
+#title .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:6px}
+#title .soft{background:#ffffff26}
+#title small{font-size:14px;color:#e5eeed}
+
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud button{pointer-events:auto}
+#moons{position:absolute;top:calc(14px + var(--t));left:calc(14px + var(--l));display:flex;align-items:center;gap:10px;
+background:#0a2d35c9;color:#fff;border-radius:26px;padding:7px 18px 7px 8px;font-weight:700}
+#moons svg{width:36px;height:36px;display:block}
+#compass{position:absolute;top:calc(14px + var(--t));left:calc(144px + var(--l));width:48px;height:48px;border-radius:50%;background:#0a2d35c9}
+#compass svg{width:48px;height:48px;display:block}
+#compass text{font:700 14px "Zen Maru Gothic",system-ui,sans-serif}
+#tools{position:absolute;top:calc(14px + var(--t));right:calc(14px + var(--r));display:flex;gap:8px}
+#tools button{width:48px;height:48px;border-radius:50%;background:#0a2d35c9;color:#fff;display:grid;place-items:center;position:relative}
+#tools svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#count{position:absolute;right:-3px;bottom:-4px;min-width:23px;height:23px;padding:0 5px;border-radius:12px;background:var(--red);color:#fff;font-size:13px;line-height:23px;font-weight:700}
+#toast{position:absolute;top:calc(76px + var(--t));left:50%;transform:translate(-50%,-14px);width:max-content;max-width:min(88vw,460px);text-align:center;
+background:var(--moon);color:var(--teal);padding:10px 20px;border-radius:22px;font-weight:700;opacity:0;transition:.3s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#act{position:absolute;left:50%;bottom:calc(30px + var(--b));transform:translateX(-50%);display:flex;gap:10px;align-items:center;white-space:nowrap}
+#act kbd{font:inherit;background:#ffffff33;border-radius:7px;padding:0 9px}
+#stick{position:absolute;left:calc(22px + var(--l));bottom:calc(26px + var(--b));width:124px;height:124px;border-radius:50%;background:#ffffff2e;border:2px solid #ffffff80;pointer-events:none}
+#zone{position:absolute;left:0;bottom:0;width:46%;height:52%;pointer-events:auto;touch-action:none}
+#nub{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:var(--moon)}
+#jump{position:absolute;right:calc(24px + var(--r));bottom:calc(42px + var(--b));width:84px;height:84px;border-radius:50%;background:#0a2d35c9;color:#fff;font-weight:700}
+body:not(.touch) #zone,body:not(.touch) #jump,.touch kbd{display:none}
+.touch #act{bottom:calc(172px + var(--b))}
+.busy #zone,.busy #jump,.busy #act{display:none}
+
+#talk{position:fixed;left:50%;bottom:calc(20px + var(--b));transform:translateX(-50%);width:min(640px,calc(100vw - 32px));background:var(--paper);border-radius:26px;padding:20px 22px;box-shadow:0 10px 40px #0a2d3566}
+#talk h3{font-size:20px;color:#a32a19;margin-bottom:4px}
+#talk p{margin:0 0 14px;font-size:17px;min-height:3em}
+#talk .row,.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end}
+.step{display:flex;align-items:center;gap:8px;margin-right:auto}
+.step b{min-width:3.6em;text-align:center}
+.step button{width:48px;height:48px;border-radius:50%;background:var(--teal);color:#fff;font-size:24px;line-height:1}
+
+.veil{position:fixed;inset:0;background:#0a2d35b8;display:grid;place-items:center;padding:calc(16px + var(--t)) 16px calc(16px + var(--b));overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.card{width:min(520px,100%);background:var(--paper);border-radius:10px;padding:34px clamp(22px,6vw,44px) 28px;position:relative;box-shadow:0 18px 60px #0a2d3580;margin:auto}
+.card p{margin:0 0 1em;font-size:18px}
+#note p{font-size:clamp(20px,4.6vw,25px);line-height:1.42;margin:8px 0 24px}
+#note p::first-letter{font-family:"Yusei Magic",sans-serif;font-size:2.5em;color:var(--red);line-height:1}
+#note h2{font-size:18px;color:#a32a19}
+#letter h2{font-size:clamp(28px,7vw,40px);margin-bottom:18px}
+#letter .sign{font-family:"Yusei Magic",sans-serif;font-size:24px;margin:4px 0 22px}
+.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+#photo img{display:block;max-width:100%;max-height:60vh;margin:0 auto 14px;border-radius:4px}
+
+#book .card{width:min(860px,100%)}
+#book h2{font-size:32px;margin-bottom:4px}
+#book h3{font-size:21px;margin:24px 0 8px}
+#line{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+#line i{font:400 24px/40px "Yusei Magic",sans-serif;width:34px;height:42px;text-align:center;background:#fff;border-radius:6px;color:var(--red)}
+#list,#extra{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:2px 28px}
+#list li,#extra li{padding:9px 0;border-top:1px solid #0f3d4530;font-size:16px}
+#list li.no,#extra li.no{color:#456a70}
+#sky .card{background:var(--deep);color:#fff;width:min(560px,100%);text-align:center;padding:24px}
+#sky h2{font-size:28px;color:var(--moon)}
+#sky p{font-size:16px;margin:8px 0}
+#sky svg{width:min(100%,54vh);display:block;margin:auto;touch-action:manipulation}
+#sky .foot{justify-content:center}
+#sky .star{cursor:pointer}
+#help dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:18px 0 22px}
+#help dt{font-weight:700}#help dd{margin:0}
+#gate{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;text-align:center;color:#fff;background:linear-gradient(#0a2d35,#17545c 62%,#c9777d);padding:calc(24px + var(--t)) 20px calc(24px + var(--b))}
+#gate svg{width:clamp(84px,20vh,150px);flex:none}#gate h1{font-size:clamp(32px,7vw,50px);color:var(--moon)}#gate p{margin:0;max-width:30em}
+#pwrow{display:flex;gap:8px;width:min(380px,100%)}#pw{flex:1;font:inherit;font-size:18px;min-height:52px;padding:8px 20px;border:2px solid #fff;border-radius:26px;background:#fff;color:var(--teal);-webkit-user-select:text;user-select:text}
+#pw:focus-visible{outline:3px solid #ff8f7d;outline-offset:2px}#gate .soft{background:#ffffff26;color:#fff;min-height:52px}#gate .main{width:min(380px,100%)}#gate .main:disabled{opacity:.7}#gatemsg{min-height:1.6em;font-weight:700;color:var(--moon)}
+#fade{position:fixed;inset:0;background:var(--moon);opacity:0;pointer-events:none;transition:opacity .35s}
+#fade.on{opacity:1}
+@media(max-width:373px),(max-height:520px){#compass{top:calc(72px + var(--t));left:calc(14px + var(--l))}}
+@media(max-width:373px){#toast{top:calc(130px + var(--t))}}
+@media(max-width:480px){.step{margin-right:0;width:100%;justify-content:space-between}.step b{flex:1}#talk .row .main{width:100%}}
+@media(max-height:520px){.touch #act{bottom:calc(26px + var(--b))}#title{padding-bottom:22px;gap:8px}#title h1{font-size:46px}
+#talk{left:auto;right:calc(14px + var(--r));bottom:calc(14px + var(--b));transform:none;width:min(400px,50vw);max-height:calc(100% - 28px);overflow:auto;padding:16px 18px}
+#talk p{font-size:16px;min-height:0;margin-bottom:10px}#talk .step{margin-right:0;width:100%;justify-content:space-between}
+#toast{top:calc(12px + var(--t));max-width:42vw;font-size:15px;padding:8px 16px}
+#sky .card{width:min(680px,100%);display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:20px;align-items:center;padding:14px 20px}
+#sky svg{grid-column:1;grid-row:1/5;width:min(46vw,calc(100vh - 64px))}#sky h2{grid-column:2;grid-row:2}#sky p{grid-column:2;grid-row:3}#sky .foot{grid-column:2;grid-row:4;align-self:start}
+.card{padding-block:22px 18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="3D island you can explore"></canvas>
+
+<div id="hud" hidden>
+  <div id="moons"><svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="18" fill="#2d5b63"/><path id="phase" fill="#fff3d6"/></svg><span id="mooncount">0 of 5</span></div>
+  <div id="compass" aria-hidden="true"><svg viewBox="-24 -24 48 48"><g id="dial"><path d="M19 0h-4M-19 0h4M0 19v-3" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/><text y="-9" text-anchor="middle" fill="#fff3d6">N</text><path d="M0-7L5 4H-5z" fill="#ff8f7d"/><path d="M-5 4H5L0 14z" fill="#fff3d6"/></g></svg></div>
+  <div id="tools">
+    <button id="bBook" aria-label="Open journal"><svg viewBox="0 0 24 24"><path d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14"/></svg><span id="count">0</span></button>
+    <button id="bSound" aria-label="Sound on or off"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4z"/><path id="waves" d="M16 9c1.500 1.500 1.500 4.500 0 6M18.500 6.500c3 3 3 8 0 11"/></svg></button>
+    <button id="bHelp" aria-label="How to play"><svg viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2.500M12 18v.1"/></svg></button>
+  </div>
+  <div id="zone" aria-hidden="true"><div id="stick"><div id="nub"></div></div></div>
+  <div id="toast" role="status"></div>
+  <button id="act" class="main" hidden><kbd>E</kbd><span></span></button>
+    <button id="jump">Hop</button>
+</div>
+
+<div id="talk" role="dialog" aria-label="Conversation" hidden><h3></h3><p></p><div class="row"></div></div>
+
+<div id="note" class="veil" role="dialog" aria-modal="true" aria-label="Hidden note" hidden><div class="card"><h2></h2><p></p><div class="foot"><button class="main close">Keep it</button></div></div></div>
+<div id="photo" class="veil" role="dialog" aria-modal="true" aria-label="Photo" hidden><div class="card"><img alt=""><p></p><div class="foot"><button class="main close">Back</button></div></div></div>
+<div id="letter" class="veil" role="dialog" aria-modal="true" aria-label="Letter" hidden><div class="card"><h2></h2><div id="paras"></div><div class="sign"></div><div class="foot"><button class="main close">Stay a while</button></div></div></div>
+<div id="help" class="veil" role="dialog" aria-modal="true" aria-label="How to play" hidden><div class="card"><h2>How to get around</h2>
+  <dl id="keys"></dl><p>Pillars of light mark the five puzzles. Behind you, the south road crosses the lake to the mountains and never ends. The compass turns as you look around, and N always points north. The sky follows the time where you are: sunny by day, dusk and moonlight after dark. The snail knows everything and gives better hints each time you ask.</p>
+  <div class="foot"><button class="soft" id="bHome" hidden>Back to the island</button><button class="soft" id="bReset">Start over</button><button class="main close">Got it</button></div></div></div>
+<div id="book" class="veil" role="dialog" aria-modal="true" aria-label="Journal" hidden><div class="card"><h2>Journal</h2><div id="found"></div><div id="line" aria-label="First letters of the notes"></div>
+  <h3>Hidden notes</h3><ul id="list"></ul><h3>Small secrets</h3><ul id="extra"></ul><div class="foot" style="margin-top:20px"><button class="soft" id="bLetter" hidden>Read the letter</button><button class="main close">Close</button></div></div></div>
+<div id="sky" class="veil" role="dialog" aria-modal="true" aria-label="Telescope puzzle" hidden><div class="card"><h2>The star nobody finished</h2><p id="skymsg">Trace every line once, in one go. Tap a star to begin.</p><svg id="stars" viewBox="0 0 100 100"></svg><div class="foot"><button class="soft" id="skyreset" style="background:#ffffff26">Start again</button><button class="main close">Step back</button></div></div></div>
+
+<div id="title" hidden>
+  <h1>One moon late</h1>
+  <p id="lead">Your birthday stopped the clock on this island, and it has waited a whole month for you to come and start it again.</p>
+  <div class="row"><button id="go" class="main" disabled>Waking the island…</button><button id="fresh" class="soft" hidden>Start over</button></div>
+  <small>Five puzzles, twelve hidden notes, one new year. Sound on is nicer.</small>
+</div>
+<div id="fade"></div>
+<form id="gate" autocomplete="off">
+  <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="#1d4d57"/><path d="M60 6a54 54 0 0 1 0 108A46 54 0 0 0 60 6z" fill="#fff3d6"/><path d="M45 56V46a15 15 0 0 1 30 0v10" fill="none" stroke="#ff8f7d" stroke-width="6"/><rect x="38" y="55" width="44" height="33" rx="8" fill="#d93a26"/><circle cx="60" cy="69" r="4.500" fill="#fff3d6"/><path d="M60 70v9" stroke="#fff3d6" stroke-width="4" stroke-linecap="round"/></svg>
+  <h1>This island is locked</h1>
+  <p>It was made for one person. If that is you, you were given the password.</p>
+  <div id="pwrow"><input id="pw" type="password" aria-label="Password" placeholder="Password" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="go"><button type="button" id="peek" class="soft" aria-pressed="false">Show</button></div>
+  <button id="unlock" class="main">Unlock</button>
+  <p id="gatemsg" role="alert"></p>
+</form>
+<script src="locked.js"></script>
+<script>
+{
+  /* Everything personal is encrypted in locked.js (PBKDF2, then AES-256-GCM). The password is never in this page:
+     a wrong one simply cannot decrypt the messages, and the game does not load without them. */
+  const $ = i => document.getElementById(i), un = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), msg = t => $('gatemsg').textContent = t;
+  const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error(src)); document.body.append(s); });
+  $('peek').onclick = () => { const on = $('pw').type === 'password'; $('pw').type = on ? 'text' : 'password'; $('peek').textContent = on ? 'Hide' : 'Show'; $('peek').setAttribute('aria-pressed', on); $('pw').focus(); };
+  $('gate').onsubmit = async e => {
+    e.preventDefault(); const b = $('unlock'), word = $('pw').value.normalize('NFKC').trim().toLowerCase(); if (b.disabled) return; if (!word) { msg('Type the password first.'); return; }
+    if (!self.crypto || !crypto.subtle) { msg('This browser cannot open the lock. Try the latest Chrome or Safari.'); return; }
+    b.disabled = true; b.textContent = 'Checking…'; msg(''); let text;
+    try {
+      const L = window.LOCKED, base = await crypto.subtle.importKey('raw', new TextEncoder().encode(word), 'PBKDF2', false, ['deriveKey']);
+      const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: un(L.salt), iterations: L.rounds }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      text = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: un(L.iv) }, key, un(L.data)));
+    } catch (x) { b.disabled = false; b.textContent = 'Unlock'; msg('That is not the password. Try again.'); $('pw').select(); return; }
+    window.MESSAGES = JSON.parse(text); $('pw').value = ''; $('gate').hidden = true; $('title').hidden = false;
+    try { await load('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js'); await load('nature.js'); await load('game.js'); } catch (x) { $('go').textContent = 'Could not load. Check the internet and refresh'; }
+  };
+  $('pw').focus();
+}
+</script>
+</body>
+</html>

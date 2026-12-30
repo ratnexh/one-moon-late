@@ -1,0 +1,7 @@
+# Private: the password and the readable messages stay on this computer
+password.txt
+messages.js
+
+# Separate project and local settings
+pahadi-safar/
+.claude/
