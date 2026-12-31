@@ -12,7 +12,7 @@ if (HER) $('lead').textContent = `${HER}, your birthday stopped the clock on thi
 
 /* ---------- saved progress (this browser only) ---------- */
 const KEY = 'one-moon-late';
-let S = { solved: [], notes: [], secrets: [], done: false };
+let S = { solved: [], notes: [], secrets: [], done: false, months: [], wishes: [] };
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const reset = () => { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); };
@@ -61,9 +61,10 @@ function letterPoints(lines, step) {
 /* ---------- the land ---------- */
 const HILL = [-34, -26], MIRR = [38, -20], POND = [34, 26], BELL = [-36, 22], MEAD = [-10, -31], ISLE = [0, -100];
 const flats = [[0, 0, 11, 3.2], [...HILL, 8, 14], [...MIRR, 14, 3.4], [...POND, 13, 2.6], [...BELL, 9, 3], [...MEAD, 13, 3.6]];
+const GARD = [-22, -1]; if (NY) flats.push([...GARD, 7.5, 2.9]); // the garden of twelve lights
 const NT = Nature, det = NT.detailTexture();
 /* spline roads: the island's own, then two that never end */
-const ROADS = [[[0, 47], [2.2, 33], [-2, 19], [0, 0]], [[0, 0], [1.5, -18], [-1.2, -38], [0, -60]], [[0, 0], [11, -10], [22, -13], [34, -20]], [[0, 0], [12, 7], [18, 16], [26, 23]], [[0, 0], [-12, 9], [-23, 12], [-34, 20]], [[0, 0], [-9, -10], [-20, -13], [-31, -23]], [[-23, 12], [-29, 24], [-27, 36], [-30, 46]]];
+const ROADS = [[[0, 47], [2.2, 33], [-2, 19], [0, 0]], [[0, 0], [1.5, -18], [-1.2, -38], [0, -60]], [[0, 0], [11, -10], [22, -13], [34, -20]], [[0, 0], [12, 7], [18, 16], [26, 23]], [[0, 0], [-12, 9], [-23, 12], [-34, 20]], [[0, 0], [-9, -10], [-20, -13], [-31, -23]], [[-23, 12], [-29, 24], [-27, 36], [-30, 46]], ...(NY ? [[[-23, 12], [-22.6, 9], [-22, 6]]] : [])];
 const roads = ROADS.flatMap(p => NT.curve(p, 7));
 const plains = (x, z) => 4 + 13 * NT.fbm(x / 210 + 3.1, z / 210 + 7.7, 4) + 1.5 * NT.perlin(x / 31, z / 31);
 const southX = NT.endless(80, 40, i => { const x = i <= 0 ? 0 : i === 1 ? 7 : 95 * NT.perlin(i * .43, 9.3), z = 40 + i * 80; return [x, i <= 0 ? 3 : i < 3 ? 1.7 : clamp(plains(x, z), 2.3, 26)]; });
@@ -191,7 +192,7 @@ const leafy = () => { const m = white(); m.onBeforeCompile = s => { s.uniforms.u
   };
   const discs = NT.poisson(132, 5.6, rnd).map(p => [p[0] - 66, p[1] - 66]); let k = 0; // Poisson-disc: never crowded, never in rows
   for (const [x, z] of discs) { const h = land(x, z); if (h < 1.9 || !open(x, z, 1.8)) continue; const pink = NT.perlin(x / 24 + 8, z / 24) > -.05; if (rnd() > .74) continue; if (pink) blossom(x, z, .8 + rnd() * .5); else { const s = .8 + rnd() * .7; k++; solids.push([x, z, .5]); trunks.push([x, h + .6 * s, z, s * .8, s * .6, '#5e4246']); [0, 1, 2].forEach(i => firs.push([x, h + (1.9 + i * 1.2) * s, z, (1.7 - i * .42) * s, 1.7 * s, i % 2 ? '#2f7f74' : '#276c68', rnd() * 6])); } }
-  blossom(TREE[0], TREE[1], 2.300);
+  blossom(TREE[0], TREE[1], 2.300); if (NY) blossom(GARD[0], GARD[1], 1.5);
   scatter(cyl(.2, .34, 2.900, 6), leafy(), trunks, true); scatter(ball(1, 1), leafy(), blobs, true); scatter(cone(1, 1.200, 7), leafy(), firs, true);
   const rocks = []; for (let i = 0; i < 90; i++) { const a = rnd() * TAU, r = 44 + rnd() * 24, x = Math.cos(a) * r, z = Math.sin(a) * r, h = land(x, z); if (h > -1 && h < 1.700 && Math.hypot(x, z - 47) > 6 && NOTES.every(n => !n || Math.hypot(x - n[0], z - n[1]) > 3) && Math.abs(x) > 4) { const s = .4 + rnd() * 1.100; rocks.push([x, h, z, s, s * .8, rnd() > .5 ? '#a37d84' : '#8a7680', rnd() * 6]); if (s > .8) solids.push([x, z, s * .9]); } }
   rocks.push([-44.8, land(-44.8, -6), -6, 2, 1.900, '#a37d84', 1]); solids.push([-44.8, -6, 1.8]);
@@ -244,14 +245,14 @@ function hud() {
   const n = S.solved.length, k = n / 5, rx = 18 * Math.cos(Math.PI * k); $('mooncount').textContent = `${n} of 5`;
   $('phase').setAttribute('d', n ? `M0-18A18 18 0 0 1 0 18A${Math.abs(rx)} 18 0 0 ${rx > 0 ? 0 : 1} 0-18Z` : ''); $('count').textContent = S.notes.length;
 }
-const SECRETS = { flowers: ['The meadow has something to say, but only to the hill', `The flowers spell “${M.flowerWords}”.`], ring: ['A ring of mushrooms, for rabbits who miss the moon', 'You jumped nearly all the way home.'], cat: ['Someone here is asleep. Be persistent', 'The cat has decided you may stay.'] };
+const SECRETS = { flowers: ['The meadow has something to say, but only to the hill', `The flowers spell “${M.flowerWords}”.`], ring: ['A ring of mushrooms, for rabbits who miss the moon', 'You jumped nearly all the way home.'], cat: ['Someone here is asleep. Be persistent', 'The cat has decided you may stay.'], ...(NY ? { garden: ['Twelve lights are waiting, west of the clock', 'All twelve months are lit. The year is ready for you.'] } : {}) };
 function secret(id) { if (S.secrets.includes(id)) return; S.secrets.push(id); save(); good(); toast('Secret found. ' + SECRETS[id][1], 5000); }
 function book() {
   const all = S.notes.length === 12; $('found').textContent = all ? 'All twelve. Now read the first letters.' : `${S.notes.length} of 12 notes found. Their first letters are worth keeping.`;
   $('line').replaceChildren(...M.notes.map((t, i) => { const e = document.createElement('i'); e.textContent = S.notes.includes(i) ? t[0].toUpperCase() : ''; return e; }));
   const li = (ok, t) => { const e = document.createElement('li'); e.textContent = t; if (!ok) e.className = 'no'; return e; };
   $('list').replaceChildren(...M.notes.map((t, i) => li(S.notes.includes(i), S.notes.includes(i) ? t : (NOTES[i] ? NOTES[i][2] : HINT_SNAIL))));
-  const ex = Object.entries(SECRETS).map(([k, v]) => li(S.secrets.includes(k), S.secrets.includes(k) ? v[1] : v[0])); if (S.solved.includes('mirrors')) ex.push(li(false, 'The lighthouse has started blinking. Long and short, long and short')); $('extra').replaceChildren(...ex);
+  const ex = Object.entries(SECRETS).map(([k, v]) => li(S.secrets.includes(k), S.secrets.includes(k) ? v[1] : v[0])); if (S.solved.includes('mirrors')) ex.push(li(false, 'The lighthouse has started blinking. Long and short, long and short')); if (NY) { ex.push(li(S.months.length === 12, `${S.months.length} of 12 months lit in the garden`)); S.wishes.forEach(w => ex.push(li(true, `Your wish for ${NY.year}: ${w}`))); } $('extra').replaceChildren(...ex);
   $('bLetter').hidden = !S.done; open('book');
 }
 $('bBook').onclick = () => busy || book(); $('bHelp').onclick = () => { if (busy) return; $('bHome').hidden = !away(); open('help'); }; $('bHome').onclick = () => { shut(); $('fade').classList.add('on'); setTimeout(() => { P.p.set(0, ground(0, 45), 45); P.v.set(0, 0, 0); look.yaw = 0; chunks.update(0, 45, true); $('fade').classList.remove('on'); }, 400); }; $('bLetter').onclick = () => { shut(); letter(); };
@@ -411,15 +412,62 @@ thing(17, -7, 2.500, 'Pet the cat', () => { pets++; tone(110, .2, 1.200, 0, 'tri
 { const L = []; ROADS.forEach(P => { let run = 5; NT.curve(P, 12).forEach(([a, b, c, d]) => { const l = Math.hypot(c - a, d - b); run += l; if (run < 11) return; run = 0; const x = c - (d - b) / l * 2.6, z = d + (c - a) / l * 2.6; if (land(x, z) > 1 && Math.hypot(x, z) > 12 && !inPond(x, z, 1) && z < 44 && L.every(q => Math.hypot(q[0] - x, q[2] - z) > 7) && roadD(x, z) > 2.2 && [[4.5, 40], [4.5, 25], [6, 14], [6, -12], [3, -40]].every(q => Math.hypot(q[0] - x, q[1] - z) > 4) /* room for the snail */) L.push([x, land(x, z), z, 1, 1, '#fff']); }); }); scatter(cyl(.06, .09, 3, 5).translate(0, 1.500, 0), mat('#7a4a4e'), L, true); scatter(ball(.32).translate(0, 3, 0), new THREE.MeshLambertMaterial({ color: '#ffb08a', emissive: '#ff9a6b', emissiveIntensity: .9 }), L, false); L.forEach(l => solids.push([l[0], l[2], .2])); }
 
 /* the new year, in lights beside the first path */
-const YR = [-7.4, 36]; let show = null, wishAt = 0;
+const YR = [-7.4, 36]; let show = null, wishAt = 0, yearOff = 0, wasLeft = null, board = null, rise = null; const hang = [], RAINBOW = ['#ff8f7d', '#ffd98a', '#8fe0cf', '#ffb3d1'];
+const yearLeft = () => new Date(NY.year, 0, 1) - Date.now() - yearOff; // ms until midnight, by her own clock
+/* fireworks and words in the sky, north of [x, z] */
+function celebrate(words, x, z, then, up = 0) {
+  setBusy(true); show = { t: 0, end: 13, x, z }; focus = { p: V(x, 7 + up, z + 17), t: V(x, 27 + up, z - 76) }; $('toast').classList.remove('on'); auld(); skyWords(words, x, 33 + up, z - 86, 103);
+  setTimeout(then, calm ? 5000 : 9500);
+}
+const NEWYEAR = () => ['HAPPY', 'NEW YEAR', String(NY.year)];
+function midnight() { const far = away(), x = far ? P.p.x : YR[0], z = far ? P.p.z - 7 : YR[1]; celebrate(NEWYEAR(), x, z, () => say(`It is ${NY.year}`, NY.midnight), far ? P.p.y : 0); }
+function countdown() {
+  const l = yearLeft(), s = Math.ceil(l / 1000), d = s / 86400 | 0, now = new Date(Date.now() + yearOff);
+  const t = l > 0 ? `${d ? d + (d > 1 ? ' days ' : ' day ') : ''}${pad((s / 3600 | 0) % 24)}:${pad((s / 60 | 0) % 60)}:${pad(s % 60)} to go` : now.getFullYear() === NY.year ? `Day ${Math.round((new Date(NY.year, now.getMonth(), now.getDate()) - new Date(NY.year, 0, 1)) / 864e5) + 1} of ${NY.year}` : 'What a year it was';
+  if (board && board.said !== t) { board.said = t; const c = board.c; c.fillStyle = '#17545c'; c.fillRect(0, 0, 1024, 160); c.fillStyle = '#fff3d6'; c.font = '86px "Yusei Magic","Zen Maru Gothic",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, 512, 84, 960); board.map.needsUpdate = true; }
+  if (playing && !finale && wasLeft !== null) {
+    if (l > 0 && !busy) { if (wasLeft > 3600e3 && l <= 3600e3) toast(`One hour until ${NY.year}. Stay up with me?`, 7000); if (wasLeft > 60e3 && l <= 60e3) toast(`One minute until ${NY.year}. Do not go anywhere.`, 7000); if (s <= 10 && Math.ceil(wasLeft / 1000) !== s) { toast(String(s), 1500); tone(s > 3 ? 440 : 587.33, .2, .5); } }
+    if (wasLeft > 0 && l <= 0) countdown.due = true;
+  }
+  if (countdown.due && !busy && !show && !finale && playing) { countdown.due = false; midnight(); } wasLeft = l;
+}
+/* the wishes she hangs on the tree */
+function hangWishes() { hang.forEach((h, i) => h.visible = i < S.wishes.length); }
+function wishList() {
+  $('hung').replaceChildren(...S.wishes.map((w, i) => { const e = document.createElement('li'), t = document.createElement('span'), b = document.createElement('button'); t.textContent = w; b.type = 'button'; b.className = 'soft'; b.textContent = 'Take down'; b.onclick = () => { S.wishes.splice(i, 1); save(); hangWishes(); wishList(); $('wishtext').focus({ preventScroll: true }); }; e.append(t, b); return e; }));
+  const full = S.wishes.length >= hang.length; $('hangit').disabled = $('wishtext').disabled = full; $('wishnote').textContent = full ? 'The tree is full. Take one down to make room.' : `Only this phone or computer remembers these. ${HIM || 'Nobody else'} cannot see them unless you tell.`.replace('Nobody else cannot', 'Nobody else can');
+}
 if (NY) {
   const g = group(YR[0], land(...YR), YR[1]), SEG = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'], at = { a: [0, 2.6, 1], g: [0, 1.45, 1], d: [0, .3, 1], f: [-.55, 2.03, 0], b: [.55, 2.03, 0], e: [-.55, .87, 0], c: [.55, .87, 0] }; g.rotation.y = .3;
   add(box(8, .3, 1.5), '#c98f8c', 0, 0, 0, g); [...String(NY.year)].forEach((n, i, a) => [...SEG[+n]].forEach(k => { const [x, y, flat] = at[k]; add(flat ? box(1.4, .32, .4) : box(.32, 1.4, .4), mat(i % 2 ? '#ff8f7d' : '#ffd98a', .75), (i - (a.length - 1) / 2) * 1.9 + x, y + .25, 0, g, false); }));
   [-2.9, -1, 1, 2.9].forEach(x => solids.push([YR[0] + x * .955, YR[1] - x * .295, .95])); glow('#ffcf8a', 9, 0, 1.8, -.3, g, .28);
   thing(YR[0] + .6, YR[1] + 1.6, 4, `Welcome ${NY.year}`, () => {
-    if (show) return; setBusy(true); show = { t: 0, end: 13 }; focus = { p: V(YR[0], 7, 53), t: V(YR[0], 27, -40) }; $('toast').classList.remove('on'); auld(); skyWords(['HAPPY', 'NEW YEAR', String(NY.year)], YR[0], 33, -50, 103);
-    setTimeout(() => { say(`A wish for ${NY.year}`, [NY.wishes[wishAt++ % NY.wishes.length]], () => toast('There are more wishes. Ask again whenever you like.')); }, calm ? 5000 : 9500);
+    if (show) return; celebrate(NEWYEAR(), YR[0], YR[1], () => say(`A wish for ${NY.year}`, [NY.wishes[wishAt++ % NY.wishes.length]], () => toast(S.months.length < 12 ? 'Twelve lights are waiting in the garden, west of the clock.' : 'There are more wishes. Ask again whenever you like.', 5000)));
   }, () => !show);
+  /* the countdown board above the number */
+  [-3.7, 3.7].forEach(x => add(cyl(.09, .11, 4.6, 6), '#7a4a4e', x, 2.2, -.1, g)); add(box(7.8, 1.25, .16), '#d93a26', 0, 4.35, 0, g);
+  { const c = document.createElement('canvas'); c.width = 1024; c.height = 160; const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; board = { c: c.getContext('2d'), map, said: '' }; add(new THREE.PlaneGeometry(7.5, 1.17 * .85), new THREE.MeshBasicMaterial({ map, fog: false }), 0, 4.35, .1, g, false); document.fonts && document.fonts.load('86px "Yusei Magic"').then(() => board.said = '', () => {}); }
+}
+
+/* the garden of twelve lights, around the wishing tree */
+if (NY) {
+  const [gx, gz] = GARD, gy = land(gx, gz), MONTHS = 'January February March April May June July August September October November December'.split(' ');
+  const torus = add(new THREE.TorusGeometry(6, .16, 5, 48), '#c98f8c', gx, gy + .04, gz, scene, false); torus.rotation.x = Math.PI / 2;
+  MONTHS.forEach((name, i) => {
+    const a = (i + .5) / 12 * TAU, x = gx + Math.sin(a) * 6, z = gz + Math.cos(a) * 6, g = group(x, land(x, z), z), colour = RAINBOW[i % 4]; g.rotation.y = a;
+    add(cyl(.09, .13, 1.7, 6), '#7a4a4e', 0, .85, 0, g); add(box(.8, .12, .8), '#17545c', 0, 1.72, 0, g); const lamp = add(cyl(.34, .28, .75, 6), mat('#a79aa0').clone(), 0, 2.15, 0, g) /* own material: shared ones are merged into one mesh at load */; add(cone(.55, .4, 6), '#d93a26', 0, 2.72, 0, g);
+    const h = glow(colour, 3, 0, 2.15, 0, g, .4), light = () => { const on = S.months.includes(i); if (on) { lamp.material.color.set(colour); lamp.material.emissive.set(colour); lamp.material.emissiveIntensity = .85; } h.visible = on; }; light(); solids.push([x, z, .25]);
+    thing(x, z, 1.5, name, () => {
+      const fresh = !S.months.includes(i); if (fresh) { S.months.push(i); save(); light(); tone([261.63, 293.66, 329.63, 392, 440, 523.25][i % 6] * (i > 5 ? 2 : 1), .25, 1.6); burst(x, gy + 2.4, z, colour, 26, 4); }
+      say(`${name} ${NY.year}`, [NY.months[i] || ''], () => {
+        if (S.months.length < 12) { if (fresh) toast(`${S.months.length} of 12 months lit`); return; } if (S.secrets.includes('garden')) return;
+        celebrate(HER && HIM ? [HER.toUpperCase(), '+', HIM.toUpperCase()] : NEWYEAR(), gx, gz, () => say(`All of ${NY.year}`, [NY.allLit], () => secret('garden')), 4);
+      });
+    }, () => !show, 2);
+  });
+  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + .3, r = 1.5 + (i % 2) * .75, h = group(gx + Math.sin(a) * r, gy + 3.7 - (i % 2) * .35, gz + Math.cos(a) * r); add(cyl(.015, .015, .8, 3), mat('#fff0e4').clone(), 0, .4, 0, h, false); add(box(.42, .72, .04), mat(RAINBOW[i % 4], .5).clone(), 0, -.3, 0, h, false); h.rotation.y = a; hang.push(h); } hangWishes();
+  thing(gx, gz, 3, 'Hang a wish on the tree', () => { wishList(); open('wishbox'); }, () => !show);
+  $('wishform').onsubmit = e => { e.preventDefault(); const t = $('wishtext').value.trim().replace(/\s+/g, ' '); if (!t || S.wishes.length >= hang.length) return; S.wishes.push(t); save(); $('wishtext').value = ''; shut(); hangWishes(); good(); if (rise) scene.remove(rise.g); const l = group(gx, gy + 4, gz); add(cyl(.55, .4, 1.1, 6), new THREE.MeshBasicMaterial({ color: '#ffb27a' }), 0, 0, 0, l, false); glow('#ffb27a', 5, 0, 0, 0, l, .6); rise = { g: l, t: 0 }; toast('Your wish is on the tree, and its light is on the way up.', 5000); };
 }
 
 /* photo frames along the north road, if there are any */
@@ -442,6 +490,7 @@ const snailThing = { p: V(0, 0, 0), r: 3, label: 'Talk to the snail', on: () => 
     if (chats === 1 && !S.solved.length) lines.push(`Oh! It's you. I have a birthday parcel for ${HER || 'you'}. I was given it on time. I am simply not a fast animal.`, 'The night fell to pieces while it waited. Five puzzles, five pieces of moon. Look for the pillars of light.', 'He hid notes everywhere, too. Behind things, mostly. Ask me again whenever you are stuck.');
     else { const id = Object.keys(HELP).filter(k => !has(k)).sort((a, b) => pillars[a].position.distanceTo(P.p) - pillars[b].position.distanceTo(P.p))[0], n = asked[id] = Math.min((asked[id] || 0) + 1, 3); lines.push(HELP[id][n - 1]); }
   }
+  if (NY && chats === 2 && !S.done) lines.push(`Also, he planted a garden west of the clock. Twelve lights for ${NY.year}, and a tree that keeps wishes. I am told it is lovely. I am still on my way there.`);
   if (giveIt) lines.push('You keep stopping to talk to me. Nobody does that. Here, I was told to give you this.');
   say('The snail', lines, giveIt ? () => take(10) : null);
 } }; things.push(snailThing);
@@ -620,7 +669,8 @@ function update(dt) {
   /* cake and finale */
   if (blowing) { blown += dt * flames.length / 2.200; if (blown >= flames.length && !finale) party(); } let lit = 0; flames.forEach((f, i) => { const on = i >= Math.floor(blown); f.visible = f.halo.visible = on; if (on) { lit++; f.scale.set(1, 1 + Math.sin(T * 13 + i * 2) * .18, 1); f.rotation.x = blowing ? -.8 : 0; } }); cakeLight.intensity = 40 * lit / flames.length;
   if (finale) { const was = finale; finale += dt; lanterns.visible = true; if (finale > 1.200 && was <= 1.200) skyWords(); if (finale < 26 && (finale / .55 | 0) !== (was / .55 | 0) && finale > .8) { burst((Math.random() - .5) * 110, 22 + Math.random() * 50, -160 - Math.random() * 50, ['#ffd9a0', '#f58fa3', '#ff6a50', '#9fe6da'][Math.random() * 4 | 0], calm ? 25 : 80, 24); tone(90, .12, .5, .1, 'triangle'); } }
-  if (show) { const was = show.t; show.t += dt; if (show.t < show.end - 2 && (show.t / .5 | 0) !== (was / .5 | 0)) { burst(YR[0] + (Math.random() - .5) * 90, 22 + Math.random() * 38, -60 - Math.random() * 45, ['#ffd9a0', '#f58fa3', '#ff6a50', '#9fe6da'][Math.random() * 4 | 0], calm ? 25 : 80, 20); tone(90, .1, .5, .1, 'triangle'); } if (show.t > show.end && !busy) { show = null; if (wish) { scene.remove(wish.m); wish.m.geometry.dispose(); wish = null; } } }
+  if (show) { const was = show.t; show.t += dt; if (show.t < show.end - 2 && (show.t / .5 | 0) !== (was / .5 | 0)) { burst(show.x + (Math.random() - .5) * 90, focus && focus.p ? focus.p.y + 15 + Math.random() * 38 : 30 + Math.random() * 30, show.z - 96 - Math.random() * 45, ['#ffd9a0', '#f58fa3', '#ff6a50', '#9fe6da'][Math.random() * 4 | 0], calm ? 25 : 80, 20); tone(90, .1, .5, .1, 'triangle'); } if (show.t > show.end && !busy) { show = null; if (wish) { scene.remove(wish.m); wish.m.geometry.dispose(); wish = null; } } }
+  if (NY) { countdown(); hang.forEach((h, i) => h.rotation.z = Math.sin(T * 1.4 + i) * .14); if (rise) { rise.t += dt; rise.g.position.y += dt * (1 + rise.t * .35); rise.g.position.x += Math.sin(T * .8) * dt * .5; if (rise.t > 16) { scene.remove(rise.g); rise = null; } } }
   if (wish) { wish.t += dt; const e = 1 - Math.exp(-dt * 2.600); for (let i = 0; i < wish.n * 3; i++) wish.a[i] += (wish.to[i] - wish.a[i]) * e; wish.m.geometry.attributes.position.needsUpdate = true; wish.m.material.opacity = clamp(40 - wish.t, .55, 1) * (.92 + Math.sin(T * 5) * .08); }
   if (lanterns.visible) { LP.forEach((l, i) => { l[1] += l[3] * dt * 1.500; if (l[1] > 70) l[1] = -2; _m.makeTranslation(l[0] + Math.sin(T * .3 + i) * 2, l[1], l[2]); lanterns.setMatrixAt(i, _m); }); lanterns.instanceMatrix.needsUpdate = true; }
   for (let i = 0; i < PN; i++) if (pl[i] > 0) { pl[i] -= dt * (finale || show ? .7 : 1); const j = i * 3, f = Math.exp(-dt * 1.400); pv[j] *= f; pv[j + 1] = pv[j + 1] * f - dt * 4; pv[j + 2] *= f; pp[j] += pv[j] * dt; pp[j + 1] += pv[j + 1] * dt; pp[j + 2] += pv[j + 2] * dt; const q = Math.exp(-dt * .9); pc[j] *= q; pc[j + 1] *= q; pc[j + 2] *= q; if (pl[i] <= 0) pp[j + 1] = -999; } pg.attributes.position.needsUpdate = pg.attributes.color.needsUpdate = true; far.visible = (finale > 0 && finale < 30) || !!show; near.visible = !far.visible;
@@ -644,5 +694,5 @@ function frame(t) {
 function start() { audio(); playing = true; $('title').hidden = true; $('hud').hidden = false; hud(); canvas.focus({ preventScroll: true }); if (!S.solved.length && !S.notes.length) setTimeout(() => toast(document.body.classList.contains('touch') ? 'Left thumb moves, right thumb looks. Say hello to the snail.' : 'W A S D to move, drag to look, Space to hop. Say hello to the snail.', 7000), 900); }
 trail(); hud(); $('go').disabled = false; $('go').textContent = S.solved.length || S.notes.length ? 'Carry on' : 'Hop in'; $('fresh').hidden = !(S.solved.length || S.notes.length); $('go').onclick = start;
 requestAnimationFrame(t => { last = t; frame(t); });
-window.ISLAND = { R, scene, skyU, chunks, away, land, air, cam, set hour(h) { clockFix = h; day = daylight(); }, ground, solids, NOTES, things, P, S, look, update, keys, solve, use, mirrors, trail, get target() { return target; }, info: () => R.info.render, ratio: () => ratio };
+window.ISLAND = { set yearIn(ms) { yearOff = 0; yearOff = yearLeft() - ms; wasLeft = null; }, get board() { return board && board.said; }, celebrate, R, scene, skyU, chunks, away, land, air, cam, set hour(h) { clockFix = h; day = daylight(); }, ground, solids, NOTES, things, P, S, look, update, keys, solve, use, mirrors, trail, get target() { return target; }, info: () => R.info.render, ratio: () => ratio };
 }
